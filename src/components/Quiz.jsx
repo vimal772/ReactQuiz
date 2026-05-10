@@ -1,21 +1,37 @@
 import { useState, useCallback } from 'react'
 
 import QUESTIONS from '../questions.js';
-import QuizTimer from './QuizTimer.jsx';
+import Question from './Question.jsx';
 import QuizCompletdPng from '../assets/quiz-complete.png'
 
 export default function quiz() {
-
+    const [answerState, setAnswerState] = useState('')
     const [userAnswers, setUserAnswers] = useState([])
-    const activeQuesIndex = userAnswers.length
+    const activeQuesIndex =
+        answerState === '' ?
+            userAnswers.length :
+            userAnswers.length - 1
 
     const isQuizOver = activeQuesIndex === QUESTIONS.length
 
     const handleSelectAnswer = useCallback(function handleSelectAnswer(answer) {
+        setAnswerState('answered')
         setUserAnswers(prevAnswers => {
             return [...prevAnswers, answer]
         })
-    }, [])
+        setTimeout(() => {
+            if (answer === QUESTIONS[activeQuesIndex].answers[0]) {
+                setAnswerState('correct')
+            } else {
+                setAnswerState('wrong')
+            }
+
+            setTimeout(() => {
+                setAnswerState('')
+            }, 2000);
+        }, 1000);
+
+    }, [activeQuesIndex])
 
     const handleSkipAnswer = useCallback(() => {
         handleSelectAnswer(null)
@@ -30,30 +46,17 @@ export default function quiz() {
         )
     }
 
-    const shuffledArray = [...QUESTIONS[activeQuesIndex].answers]
-    shuffledArray.sort(() => Math.random() - 0.5)
-
     return (
         <div id='quiz' >
-            <div id='question'>
-                <QuizTimer
-                    key={activeQuesIndex}
-                    timeout={10000}
-                    onTimeOut={handleSkipAnswer}
-                />
-                <h2>
-                    {QUESTIONS[activeQuesIndex].text}
-                </h2>
-                <ul id="answers">
-                    {shuffledArray.map((option) => {
-                        return (<li key={option} className='answer'>
-                            <button onClick={() => handleSelectAnswer(option)}>
-                                {option}
-                            </button>
-                        </li>)
-                    })}
-                </ul>
-            </div>
+            <Question
+                key={activeQuesIndex}
+                questionText={QUESTIONS[activeQuesIndex].text}
+                answers={QUESTIONS[activeQuesIndex].answers}
+                selectedAnswer={userAnswers[userAnswers.length - 1]}
+                answerState={answerState}
+                onSelectAnswer={handleSelectAnswer}
+                onSkipAnswer={handleSkipAnswer}
+            />
         </div>
     )
 }
