@@ -23,7 +23,7 @@ export default function answers({ answers, selectedAnswer, answerState, onSelect
             }
 
             return (<li key={option} className='answer'>
-                <button onClick={() => onSelect(option)} className={cssClass}>
+                <button onClick={() => onSelect(option)} className={cssClass} disabled={answerState !== ''}>
                     {option}
                 </button>
             </li>)

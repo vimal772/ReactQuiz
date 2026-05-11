@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-export default function QuizTimer({ timeout, onTimeOut }) {
+export default function QuizTimer({ timeout, onTimeOut, mode }) {
     const [remainingTime, setRemainingTime] = useState(timeout)
     useEffect(() => {
         const timeoutId = setTimeout(onTimeOut, timeout);
@@ -19,5 +19,10 @@ export default function QuizTimer({ timeout, onTimeOut }) {
         }, []
     )
 
-    return <progress id='question-time' max={timeout} value={remainingTime} />
+    return <progress 
+                id='question-time' 
+                max={timeout} 
+                value={remainingTime} 
+                className={mode} 
+            />
 }
