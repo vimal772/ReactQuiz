@@ -53,7 +53,7 @@ export default function Question({
         <QuizTimer
             key={timer}
             timeout={timer}
-            onTimeOut={ answers.selectedAnswer === '' ? onSkipAnswer : null }
+            onTimeOut={ answers.selectedAnswer ? null : onSkipAnswer }
             mode={answerState}
         />
         <h2>
